@@ -1,8 +1,10 @@
 # spec-sheet
 
-**Fill four fields, get a one-page spec sheet you can print to PDF — in the browser, or in CI.** Nothing is uploaded, no account, no build step, no dependencies.
+[![spec sheet](https://github.com/Fnhiq23/spec-sheet/actions/workflows/spec-sheet.yml/badge.svg)](https://github.com/Fnhiq23/spec-sheet/actions/workflows/spec-sheet.yml)
 
-▶ **Use it here: https://www.wgteam.cn/spec-sheet/**
+**Fill four fields, get a one-page spec sheet a buyer can compare — in the browser, on the command line, or in CI.** Nothing is uploaded, no account, no build step, no dependencies, one file.
+
+▶ **Browser version: https://www.wgteam.cn/spec-sheet/**
 
 ---
 
@@ -19,23 +21,37 @@ A buyer with two quotations open does not read your catalog. He reads for four t
 
 If any of the four lives in a second document, the comparison stops and the deal goes back to email.
 
-## Two ways to run it
+## Install
 
-### 1. In the browser
+Nothing to install. Copy one file, or run it straight from the raw URL:
 
+```bash
+curl -sO https://raw.githubusercontent.com/Fnhiq23/spec-sheet/main/cli/specsheet.py
+python3 specsheet.py check examples/spec.json
 ```
-open index.html      # that is the whole install
-```
 
-### 2. In CI (the useful one)
+Python 3.8+. No packages, no network calls.
 
-The point of the CLI is not generating HTML — it is **failing the build when the sheet is not fit to send**. No standard family named, no digit in the tolerance, no packing numbers, no open items: the job goes red instead of the sheet going out.
+## What the check actually catches
+
+The point of the CLI is not generating HTML — it is **failing the build when the sheet is not fit to send**. Each of these is a hard failure, with the reason printed:
+
+| Check | Fails when |
+| --- | --- |
+| Standard family | No recognisable standard family named (IEC / EN / ISO / DIN / ASTM / GB / JIS / UL / ANSI / BS …) |
+| Tolerance has numbers | The tolerance field contains no digit — "tight tolerance" is not a tolerance |
+| Finish has numbers | Same rule for surface finish / coating thickness |
+| Packing has quantities | No digits in the packing line — no box count, no pallet count |
+| Open items | The list is empty; an RFQ with no open items usually means nobody read the drawing |
+| One page | `--max-chars` exceeded, so it will spill onto page two when printed |
 
 ```bash
 python3 cli/specsheet.py check examples/spec.json      # exit 0
-python3 cli/specsheet.py check examples/bad.yaml       # exit 1, with reasons
+python3 cli/specsheet.py check examples/bad.yaml       # exit 1, prints 4 reasons
 python3 cli/specsheet.py build examples/spec.json -o dist/spec-sheet.html
 ```
+
+## GitHub Action
 
 ```yaml
 - uses: Fnhiq23/spec-sheet@main
@@ -43,12 +59,14 @@ python3 cli/specsheet.py build examples/spec.json -o dist/spec-sheet.html
     spec: specs/uniport-630a.json
     out: dist/spec-sheet.html
     strict: "true"          # fail the job when a field is missing
-    max-chars: "1200"      # or when it stops fitting on one page
+    max-chars: "1200"       # or when it stops fitting on one page
 ```
 
-Outputs: `html` (path) and `problems` (the reason list, usable in a PR comment).
+Outputs: `html` (path to the generated page) and `problems` (the reason list, usable in a PR comment).
 
-A spec file is JSON, or the small YAML subset people actually write by hand:
+## A spec file
+
+JSON, or the small YAML subset people actually write by hand:
 
 ```json
 {
@@ -57,7 +75,7 @@ A spec file is JSON, or the small YAML subset people actually write by hand:
   "tolerance": "Busbar alignment ±0.5 mm, welds Ra 3.2, powder coat 80 µm",
   "packing":   "1 set / plywood crate, 6 crates / 20' GP",
   "open_items": ["Cable entry: top or bottom — buyer confirms at order."],
-  "issued_by": "Delivery Studio · desk@wgteam.cn"
+  "issued_by": "Delivery Studio · weiguang@wgteam.cn"
 }
 ```
 
@@ -65,10 +83,12 @@ A spec file is JSON, or the small YAML subset people actually write by hand:
 
 - Not a catalog generator, not a CMS, not an ERP export.
 - No upload: the browser version never sends the form anywhere; the CLI never calls the network.
-- No PDF library: it emits print-ready HTML with an `@page A4` rule, so the output is a real vector PDF from the browser, not a screenshot.
+- No PDF library: it emits print-ready HTML with an `@page A4` rule, so the output is a real vector PDF from the browser's own print dialog, not a screenshot.
 
-## Who made it
+## Related
 
-Delivery Studio — one-page product sheets, quotations and proposals for B2B buyers. Field notes: https://github.com/Fnhiq23/export-document-field-notes
+- Unit conversions used when writing the four fields: https://www.wgteam.cn/units/
+- Field notes from ~2.8k export documents: https://github.com/Fnhiq23/export-document-field-notes
+- Checklist version: https://github.com/Fnhiq23/export-document-checklist
 
 MIT.
