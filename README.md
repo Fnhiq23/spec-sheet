@@ -4,7 +4,7 @@
 
 **Fill four fields, get a one-page spec sheet a buyer can compare — in the browser, on the command line, or in CI.** Nothing is uploaded, no account, no build step, no dependencies, one file.
 
-▶ **Browser version: https://www.wgteam.cn/spec-sheet/**
+▶ **Browser version: https://www.wgteam.cn/spec-sheet/** · **Pinned release: [v0.1.0](https://github.com/Fnhiq23/spec-sheet/releases/tag/v0.1.0)**
 
 ---
 
@@ -54,7 +54,7 @@ python3 cli/specsheet.py build examples/spec.json -o dist/spec-sheet.html
 ## GitHub Action
 
 ```yaml
-- uses: Fnhiq23/spec-sheet@main
+- uses: Fnhiq23/spec-sheet@v0.1.0
   with:
     spec: specs/uniport-630a.json
     out: dist/spec-sheet.html
