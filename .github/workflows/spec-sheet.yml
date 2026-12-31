@@ -1,0 +1,38 @@
+name: spec sheet
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  good-sheet:
+    name: a complete sheet builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: sheet
+        uses: ./
+        with:
+          spec: examples/spec.json
+          out: dist/spec-sheet.html
+      - name: Show the check output
+        run: echo "${{ steps.sheet.outputs.problems }}"
+
+  bad-sheet:
+    name: an incomplete sheet fails the build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: sheet
+        continue-on-error: true
+        uses: ./
+        with:
+          spec: examples/bad.yaml
+          out: dist/bad.html
+          upload: "false"
+      - name: The step must have failed
+        if: steps.sheet.outcome != 'failure'
+        run: |
+          echo "::error::the incomplete sheet was accepted — the gate is broken"
+          exit 1

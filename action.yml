@@ -1,0 +1,85 @@
+name: "Spec sheet"
+description: "Build a one-page A4 spec sheet from a spec file, and fail the build when the sheet is incomplete (no standard named, no numbers in tolerance/packing, no open items)."
+author: "Delivery Studio"
+
+branding:
+  icon: "file-text"
+  color: "blue"
+
+inputs:
+  spec:
+    description: "Path to the spec file (JSON, or a small YAML subset)."
+    required: true
+  out:
+    description: "Where to write the HTML sheet."
+    required: false
+    default: "spec-sheet.html"
+  strict:
+    description: "Fail the job when check() reports problems. Set to 'false' to build anyway."
+    required: false
+    default: "true"
+  max-chars:
+    description: "Fail when total field content exceeds this many characters (0 = off)."
+    required: false
+    default: "0"
+  upload:
+    description: "Upload the sheet as a workflow artifact."
+    required: false
+    default: "true"
+
+outputs:
+  html:
+    description: "Path to the generated HTML sheet."
+    value: ${{ steps.build.outputs.html }}
+  problems:
+    description: "Newline-separated list of problems found by check()."
+    value: ${{ steps.check.outputs.problems }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Check the sheet
+      id: check
+      shell: bash
+      env:
+        SPEC: ${{ inputs.spec }}
+        MAX_CHARS: ${{ inputs.max-chars }}
+        STRICT: ${{ inputs.strict }}
+      run: |
+        set +e
+        out=$(python3 "${{ github.action_path }}/cli/specsheet.py" check "$SPEC" --max-chars "${MAX_CHARS:-0}" 2>&1)
+        code=$?
+        echo "$out"
+        {
+          echo "problems<<EOF"
+          echo "$out"
+          echo "EOF"
+        } >> "$GITHUB_OUTPUT"
+        if [ "$code" -ne 0 ] && [ "${STRICT:-true}" != "false" ]; then
+          echo "::error::spec sheet is incomplete — see the problems above"
+          exit 1
+        fi
+        exit 0
+
+    - name: Build the sheet
+      id: build
+      shell: bash
+      env:
+        SPEC: ${{ inputs.spec }}
+        OUT: ${{ inputs.out }}
+        MAX_CHARS: ${{ inputs.max-chars }}
+        STRICT: ${{ inputs.strict }}
+      run: |
+        set -e
+        extra=""
+        if [ "${STRICT:-true}" = "false" ]; then extra="--allow-incomplete"; fi
+        python3 "${{ github.action_path }}/cli/specsheet.py" build "$SPEC" -o "$OUT" --max-chars "${MAX_CHARS:-0}" $extra
+        echo "html=$OUT" >> "$GITHUB_OUTPUT"
+
+    - name: Upload the sheet
+      if: ${{ inputs.upload == 'true' }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: spec-sheet
+        path: ${{ inputs.out }}
+        if-no-files-found: error
