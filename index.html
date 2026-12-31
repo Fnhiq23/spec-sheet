@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One-page spec sheet — fill the four fields, print to PDF</title>
+<meta name="description" content="A zero-install spec sheet builder: standard line, tolerance and finish, packing unit, and the open items a drawing leaves unfinished. One A4 page a buyer can put beside two quotations.">
+<style>
+:root{--ink:#111418;--sub:#5b6472;--line:#e3e6ea;--accent:#0b62d6;--bg:#f6f7f9}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans SC",sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:28px 20px 14px;max-width:1180px;margin:0 auto}
+h1{margin:0 0 6px;font-size:22px;letter-spacing:-.2px}
+header p{margin:0;color:var(--sub);font-size:13.5px;max-width:760px}
+.wrap{max-width:1180px;margin:0 auto;padding:10px 20px 60px;display:grid;grid-template-columns:minmax(320px,420px) 1fr;gap:22px;align-items:start}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}}
+form{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--sub);margin:12px 0 4px}
+label:first-of-type{margin-top:0}
+input,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;color:inherit;background:#fff}
+textarea{min-height:64px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid #cfe0fb;border-color:var(--accent)}
+.hint{font-size:11.5px;color:var(--sub);margin-top:4px}
+.actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:active{transform:translateY(1px)}
+.paper{background:#fff;border:1px solid var(--line);border-radius:12px;padding:26px 30px;min-height:640px}
+.paper h2{margin:0 0 2px;font-size:20px;letter-spacing:-.2px}
+.paper .kicker{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--sub);margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;vertical-align:top;padding:8px 0;border-bottom:1px solid var(--line)}
+th{width:34%;font-weight:600;color:var(--ink)}
+td{color:#20262e}
+td em{color:#98a1ad;font-style:normal}
+.foot{margin-top:22px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;font-size:11.5px;color:var(--sub);flex-wrap:wrap}
+.foot a{color:var(--accent);text-decoration:none}
+.badge{display:inline-block;font-size:10.5px;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:2px}
+.note{max-width:1180px;margin:0 auto;padding:0 20px 40px;color:var(--sub);font-size:12.5px;line-height:1.6}
+.note code{background:#eceff3;padding:1px 5px;border-radius:4px;font-size:11.5px}
+@media print{
+  body{background:#fff}
+  header,.note,form,.actions,.badge{display:none!important}
+  .wrap{display:block;padding:0;max-width:none}
+  .paper{border:0;border-radius:0;padding:0;min-height:0}
+  @page{size:A4;margin:16mm}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>One-page spec sheet<span class="badge">zero install · nothing uploaded</span></h1>
+  <p>Fill the four fields a buyer actually checks — the standard line, tolerance and finish, the packing unit, and the items the drawing leaves open. Print to PDF. Nothing leaves this page.</p>
+</header>
+
+<div class="wrap">
+  <form id="f" autocomplete="off">
+    <label for="product">Product</label>
+    <input id="product" placeholder="Distribution board, wall-mounted">
+    <div class="hint">Name as the buyer's RFQ names it, not as your catalog does.</div>
+
+    <label for="std">Standard line</label>
+    <input id="std" placeholder="IEC 61439-1/-2, form 3b, IP54">
+    <div class="hint">Standard + clause + degree of protection. Grade spelled out, no "high quality".</div>
+
+    <label for="tol">Tolerance &amp; finish</label>
+    <input id="tol" placeholder="±0.2 mm on mating faces, Ra 3.2, hot-dip galvanised 85 µm">
+    <div class="hint">Numbers, not adjectives. What the drawing allows vs what you hold.</div>
+
+    <label for="pack">Packing unit</label>
+    <input id="pack" placeholder="1 set / crate, 8 crates / 20' GP">
+    <div class="hint">This is what turns a unit price into a landed cost.</div>
+
+    <label for="open">Open items (and who decides)</label>
+    <textarea id="open" placeholder="Cable entry direction — buyer to confirm at order. Door lock type — supplier standard unless specified."></textarea>
+
+    <label for="who">Issued by</label>
+    <input id="who" placeholder="Delivery Studio · desk@wgteam.cn">
+
+    <div class="actions">
+      <button class="primary" type="button" id="print">Print / save as PDF</button>
+      <button type="button" id="copy">Copy as text</button>
+      <button type="button" id="sample">Load sample</button>
+    </div>
+  </form>
+
+  <section class="paper" id="paper">
+    <div class="kicker">Spec sheet · one page</div>
+    <h2 id="pTitle">Product</h2>
+    <table>
+      <tr><th>Standard line</th><td id="pStd"><em>not filled</em></td></tr>
+      <tr><th>Tolerance &amp; finish</th><td id="pTol"><em>not filled</em></td></tr>
+      <tr><th>Packing unit</th><td id="pPack"><em>not filled</em></td></tr>
+      <tr><th>Open items</th><td id="pOpen"><em>not filled</em></td></tr>
+    </table>
+    <div class="foot">
+      <span id="pWho">Delivery Studio</span>
+      <span>Prepared with <a href="https://www.wgteam.cn/go/?lang=en&amp;ref=specsheet">Delivery Studio</a></span>
+    </div>
+  </section>
+</div>
+
+<div class="note">
+  <p><strong>Why four fields.</strong> A buyer with two quotations open reads for the standard line, the tolerance and finish, the packing unit, and what the drawing leaves open. If any of the four lives in a second document, the comparison stops and the deal goes back to email.</p>
+  <p>This page runs entirely in your browser — no upload, no account, no tracking. Source: <code>github.com/Fnhiq23/spec-sheet</code>. Print to A4 and the header, form and notes disappear.</p>
+</div>
+
+<script>
+(function(){
+  var ids=["product","std","tol","pack","open","who"];
+  var map={product:"pTitle",std:"pStd",tol:"pTol",pack:"pPack",open:"pOpen",who:"pWho"};
+  function esc(s){return s.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}
+  function render(){
+    ids.forEach(function(id){
+      var el=document.getElementById(id), out=document.getElementById(map[id]);
+      var v=(el.value||"").trim();
+      if(map[id]==="pTitle"){ out.textContent = v || "Product"; return; }
+      if(map[id]==="pWho"){ out.textContent = v || "Delivery Studio"; return; }
+      out.innerHTML = v ? esc(v).replace(/\n/g,"<br>") : "<em>not filled</em>";
+    });
+  }
+  ids.forEach(function(id){ document.getElementById(id).addEventListener("input",render); });
+  document.getElementById("print").addEventListener("click",function(){render();window.print();});
+  document.getElementById("sample").addEventListener("click",function(){
+    var s={product:"Distribution board, wall-mounted, 630 A",
+      std:"IEC 61439-1 / -2, form 3b, IP54, IK08",
+      tol:"Busbar alignment ±0.5 mm, enclosure welds Ra 3.2, powder coat 80 µm RAL 7035",
+      pack:"1 set / plywood crate, 6 crates / 20' GP, crate marked UNIPORT 630A",
+      open:"Cable entry: top or bottom — buyer confirms at order. Door lock: supplier standard unless specified. Neutral rating: 100% unless stated.",
+      who:"Delivery Studio · desk@wgteam.cn"};
+    ids.forEach(function(id){document.getElementById(id).value=s[id];});
+    render();
+  });
+  document.getElementById("copy").addEventListener("click",function(){
+    var t=["SPEC SHEET","",
+      "Product: "+(document.getElementById("product").value||"-"),
+      "Standard line: "+(document.getElementById("std").value||"-"),
+      "Tolerance & finish: "+(document.getElementById("tol").value||"-"),
+      "Packing unit: "+(document.getElementById("pack").value||"-"),
+      "Open items: "+(document.getElementById("open").value||"-"),
+      "Issued by: "+(document.getElementById("who").value||"-")].join("\n");
+    if(navigator.clipboard){navigator.clipboard.writeText(t);}
+  });
+  render();
+})();
+</script>
+</body>
+</html>
